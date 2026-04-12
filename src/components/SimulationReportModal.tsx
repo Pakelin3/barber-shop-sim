@@ -95,20 +95,45 @@ export function SimulationReportModal() {
             </div>
           </section>
 
-          {/* Probabilidades Pn */}
+          {/* Distribución de Probabilidades (Pn) */}
           <section className="bg-slate-800/30 p-6 rounded-2xl border border-slate-700/50">
             <h3 className="text-lg font-bold text-white mb-4 print:text-black flex items-center gap-2">
-               Distribución de Probabilidades (Pn)
-               <span className="text-xs font-normal text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700">Precisión 10⁻⁴</span>
+               Distribución de Probabilidades Teoría de Colas (Pn)
+               <span className="text-xs font-normal text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700">Valores Estacionarios</span>
             </h3>
-            <div className="flex flex-wrap gap-3">
-              {metrics.pn.slice(0, 20).map((p) => (
-                <div key={p.n} className="bg-slate-900 border border-slate-700/50 px-4 py-2 rounded-xl text-sm transition-all hover:border-indigo-500/50 group print:bg-white print:border-slate-300">
-                  <span className="font-bold text-indigo-400 group-hover:text-indigo-300 print:text-slate-600">P({p.n}):</span> 
-                  <span className="ml-2 font-mono text-slate-200 print:text-black">{formatVal(p.prob)}</span>
+            
+            <div className="overflow-hidden rounded-xl border border-slate-700/50">
+              <table className="w-full text-xs text-left text-slate-400 print:text-black">
+                <thead className="bg-slate-900/50 text-slate-500 uppercase font-black tracking-widest print:bg-slate-50">
+                  <tr>
+                    <th className="px-4 py-2 border-b border-slate-700/50">n (Clientes)</th>
+                    <th className="px-4 py-2 border-b border-slate-700/50">P(n) - Individual</th>
+                    <th className="px-4 py-2 border-b border-slate-700/50">P(x ≤ n) - Acumulada</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/50">
+                  {(() => {
+                    const pnWithAcc = metrics.pn.slice(0, 15).reduce((accArr, cur) => {
+                      const prevAcc = accArr.length > 0 ? accArr[accArr.length - 1].acc : 0;
+                      accArr.push({ ...cur, acc: prevAcc + cur.prob });
+                      return accArr;
+                    }, [] as { n: number; prob: number; acc: number }[]);
+
+                    return pnWithAcc.map((p) => (
+                      <tr key={p.n} className="hover:bg-indigo-500/5 transition-colors group">
+                        <td className="px-4 py-2 font-bold text-slate-300 group-hover:text-indigo-400">{p.n}</td>
+                        <td className="px-4 py-2 font-mono">{formatVal(p.prob)}</td>
+                        <td className="px-4 py-2 font-mono text-slate-500 group-hover:text-slate-300">{formatVal(p.acc)}</td>
+                      </tr>
+                    ));
+                  })()}
+                </tbody>
+              </table>
+              {metrics.pn.length > 15 && (
+                <div className="px-4 py-2 bg-slate-900/20 text-[10px] text-slate-600 text-center italic">
+                  Mostrando los primeros 15 estados del sistema.
                 </div>
-              ))}
-              {metrics.pn.length > 20 && <div className="px-3 py-2 text-slate-500">...</div>}
+              )}
             </div>
           </section>
 
