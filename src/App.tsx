@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber';
 import { useSimulationStore } from './store/useSimulationStore';
 import { Scene } from './components/3d/Scene';
+import { Settings, Users, Scissors, Play, Square, Activity, Info } from 'lucide-react';
 
 function App() {
   const {
@@ -19,153 +20,185 @@ function App() {
     toggleSimulation,
   } = useSimulationStore();
 
-  return (
-    <div className="flex flex-col md:flex-row h-screen w-screen overflow-hidden bg-slate-900 text-slate-100 font-sans">
-      
-      {/* Panel Lateral */}
-      <aside className="w-full md:w-80 h-1/2 md:h-full bg-slate-800 p-6 flex flex-col shadow-2xl z-10 border-b md:border-b-0 md:border-r border-slate-700 overflow-y-auto shrink-0">
-        <h1 className="text-2xl font-bold mb-4 text-white text-center">Simulador de Barbería</h1>
-        
-        <div className="space-y-4 flex-1">
-          {/* Servidores (Sillas) */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">
-              Sillas (Servidores)
-            </label>
-            <input
-              type="number"
-              min="1"
-              value={chairsCount}
-              onChange={(e) => setChairsCount(parseInt(e.target.value) || 1)}
-              className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+  const waitingCount = clients.filter(c => c.status === 'waiting').length;
+  const servedCount = clients.filter(c => c.status === 'served').length;
 
-          {/* Límite de Cola */}
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                id="queueLimit"
-                checked={hasQueueLimit}
-                onChange={(e) => setHasQueueLimit(e.target.checked)}
-                className="rounded border-slate-700 bg-slate-900 text-blue-500 focus:ring-blue-500 w-4 h-4"
-              />
-              <label htmlFor="queueLimit" className="text-sm font-medium text-slate-300">
-                Límite de Cola
-              </label>
+  return (
+    <div className="flex w-screen h-screen overflow-hidden bg-slate-950 font-sans text-slate-100">
+      
+      {/* Panel Lateral - Glassmorphism */}
+      <aside className="absolute md:relative bottom-0 md:bottom-auto w-full md:w-80 h-[45vh] md:h-full bg-slate-900/60 backdrop-blur-xl border-t md:border-t-0 md:border-r border-slate-700/50 flex flex-col z-10 shadow-2xl overflow-y-auto rounded-t-2xl md:rounded-none transition-all duration-300">
+        
+        <div className="p-6 flex flex-col h-full">
+          <header className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
+            <div className="p-2 bg-blue-500/20 text-blue-400 rounded-lg">
+              <Scissors size={24} />
             </div>
+            <div>
+              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">Simulador Barbershop</h1>
+              <p className="text-xs text-slate-400">Teoría de colas interactiva</p>
+            </div>
+          </header>
+          
+          <div className="space-y-6 flex-1 scrollbar-hide">
             
-            {hasQueueLimit && (
-              <div className="space-y-2 pl-6">
-                <label className="text-xs text-slate-400">Capacidad Máxima (K)</label>
+            {/* Servidores */}
+            <div className="space-y-3 bg-slate-800/40 p-4 rounded-xl border border-white/5">
+              <div className="flex items-center gap-2 text-slate-200">
+                <Settings size={18} className="text-slate-400" />
+                <h3 className="text-sm font-semibold">Infraestructura</h3>
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-xs text-slate-400 flex justify-between">
+                  <span>Sillas (Servidores)</span>
+                  <span className="font-mono">{chairsCount}</span>
+                </label>
                 <input
-                  type="number"
+                  type="range"
                   min="1"
-                  value={queueLimit}
-                  onChange={(e) => setQueueLimit(parseInt(e.target.value) || 1)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  max="5"
+                  value={chairsCount}
+                  onChange={(e) => setChairsCount(parseInt(e.target.value) || 1)}
+                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500"
                 />
               </div>
-            )}
+
+              <div className="pt-2">
+                <label className="flex items-center gap-2 cursor-pointer group">
+                  <div className="relative flex items-center">
+                    <input
+                      type="checkbox"
+                      checked={hasQueueLimit}
+                      onChange={(e) => setHasQueueLimit(e.target.checked)}
+                      className="sr-only"
+                    />
+                    <div className={`w-10 h-5 rounded-full transition-colors ${hasQueueLimit ? 'bg-blue-500' : 'bg-slate-700'}`}></div>
+                    <div className={`absolute left-1 top-1 bg-white w-3 h-3 rounded-full transition-transform ${hasQueueLimit ? 'translate-x-5' : 'translate-x-0'}`}></div>
+                  </div>
+                  <span className="text-sm text-slate-300 group-hover:text-white transition-colors">Límite de Sala (K)</span>
+                </label>
+                
+                {hasQueueLimit && (
+                  <div className="mt-3 pl-2 border-l-2 border-blue-500/30">
+                    <label className="text-xs text-slate-400 flex justify-between">
+                      <span>Capacidad de espera</span>
+                      <span className="font-mono">{queueLimit}</span>
+                    </label>
+                    <input
+                      type="range"
+                      min="1"
+                      max="20"
+                      value={queueLimit}
+                      onChange={(e) => setQueueLimit(parseInt(e.target.value) || 1)}
+                      className="w-full h-1.5 mt-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Parámetros */}
+            <div className="space-y-4 bg-slate-800/40 p-4 rounded-xl border border-white/5">
+              <div className="flex items-center gap-2 text-slate-200">
+                <Activity size={18} className="text-slate-400" />
+                <h3 className="text-sm font-semibold">Distribución de Tasas</h3>
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-xs text-slate-400 flex justify-between">
+                  <span className="flex items-center gap-1">Llegada (λ)</span>
+                  <span className="px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded font-mono text-[10px]">{lambda} / s</span>
+                </label>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value={lambda}
+                  onChange={(e) => setLambda(parseFloat(e.target.value))}
+                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-400"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs text-slate-400 flex justify-between">
+                  <span className="flex items-center gap-1">Servicio (μ)</span>
+                  <span className="px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded font-mono text-[10px]">{mu} / s</span>
+                </label>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value={mu}
+                  onChange={(e) => setMu(parseFloat(e.target.value))}
+                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                />
+              </div>
+            </div>
+
+            {/* Indicadores en tiempo real */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-blue-500/10 border border-blue-500/20 p-3 rounded-xl flex flex-col items-center justify-center relative overflow-hidden group">
+                <div className="absolute inset-0 bg-blue-500/5 group-hover:bg-blue-500/10 transition-colors"></div>
+                <Users size={16} className="text-blue-400 mb-1" />
+                <span className="text-2xl font-bold text-white font-mono">{waitingCount}</span>
+                <span className="text-[10px] text-blue-300/80 uppercase tracking-wider font-semibold mt-0.5">En Cola</span>
+              </div>
+              
+              <div className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-xl flex flex-col items-center justify-center relative overflow-hidden group">
+                <div className="absolute inset-0 bg-amber-500/5 group-hover:bg-amber-500/10 transition-colors"></div>
+                <Scissors size={16} className="text-amber-400 mb-1" />
+                <span className="text-2xl font-bold text-white font-mono">{servedCount}</span>
+                <span className="text-[10px] text-amber-300/80 uppercase tracking-wider font-semibold mt-0.5">Atendidos</span>
+              </div>
+            </div>
+
           </div>
 
-          {/* Parámetros */}
-          <div className="space-y-2 pt-2 border-t border-slate-700">
-            <h3 className="text-sm font-semibold text-slate-200 mb-2">Parámetros (Teoría de Colas)</h3>
-            
-            <div className="space-y-2">
-              <label className="text-xs text-slate-400 flex justify-between">
-                <span>Tasa Llegada (λ)</span>
-                <span>{lambda} / seg</span>
-              </label>
-              <input
-                type="range"
-                min="0.1"
-                max="10"
-                step="0.1"
-                value={lambda}
-                onChange={(e) => setLambda(parseFloat(e.target.value))}
-                className="w-full accent-blue-500"
-              />
-            </div>
-
-            <div className="space-y-2 pt-2">
-              <label className="text-xs text-slate-400 flex justify-between">
-                <span>Tasa Servicio (μ)</span>
-                <span>{mu} / seg</span>
-              </label>
-              <input
-                type="range"
-                min="0.1"
-                max="10"
-                step="0.1"
-                value={mu}
-                onChange={(e) => setMu(parseFloat(e.target.value))}
-                className="w-full accent-green-500"
-              />
-            </div>
+          {/* Acción global */}
+          <div className="pt-6 mt-2">
+            <button
+              onClick={toggleSimulation}
+              className={`w-full py-4 rounded-xl font-bold shadow-xl transition-all duration-300 flex items-center justify-center gap-2 border-b-4 hover:brightness-110 active:border-b-0 active:translate-y-1 ${
+                isRunning 
+                  ? "bg-red-500/90 border-red-700 text-white shadow-red-500/20" 
+                  : "bg-emerald-500/90 border-emerald-700 text-white shadow-emerald-500/20"
+              }`}
+            >
+              {isRunning ? <Square size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+              {isRunning ? 'Detener Simulación' : 'Iniciar Simulación'}
+            </button>
           </div>
           
-          {/* ESTADÍSTICAS RÁPIDAS Y LEYENDA */}
-          <div className="pt-2 mt-2 border-t border-slate-700 grid grid-cols-2 gap-2">
-             <div className="bg-slate-900 p-2 rounded-md text-center border border-slate-700">
-               <span className="block text-xs font-semibold text-slate-400">Esperando</span>
-               <span className="block text-lg font-bold text-blue-400">{clients.filter(c => c.status === 'waiting').length}</span>
-             </div>
-             <div className="bg-slate-900 p-2 rounded-md text-center border border-slate-700">
-               <span className="block text-xs font-semibold text-slate-400">En Servicio</span>
-               <span className="block text-lg font-bold text-amber-500">{clients.filter(c => c.status === 'served').length}</span>
-             </div>
-          </div>
-
-          <div className="pt-4 border-t border-slate-700">
-            <h3 className="text-sm font-semibold text-slate-200 mb-3">Leyenda Visual</h3>
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center space-x-3">
-                <div className="w-4 h-4 bg-blue-500 rounded-full shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>
-                <span className="text-slate-300 font-medium">Cliente Esperando (Esfera)</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <div className="w-4 h-4 bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></div>
-                <span className="text-slate-300 font-medium">Cliente en Silla (Cilindro)</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <div className="w-4 h-4 bg-slate-600 border border-slate-500"></div>
-                <span className="text-slate-300 font-medium">Silla Libre (Cubo gris)</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Global Action */}
-        <div className="pt-4 mt-4 border-t border-slate-700">
-          <button
-            onClick={toggleSimulation}
-            className={`w-full py-3 rounded-md font-bold shadow-lg transition-all ${
-              isRunning 
-                ? "bg-red-500 hover:bg-red-600 text-white" 
-                : "bg-blue-600 hover:bg-blue-700 text-white"
-            }`}
-          >
-            {isRunning ? 'Detener Simulación' : 'Iniciar Simulación'}
-          </button>
         </div>
       </aside>
 
       {/* Main Canvas Area */}
-      <main className="flex-1 h-1/2 md:h-full bg-slate-950 relative min-h-[300px]">
+      <main className="flex-1 relative bg-gradient-to-b from-slate-900 to-slate-950 h-[55vh] md:h-full">
+        {/* Helper text floating top center */}
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden md:flex items-center gap-2 bg-slate-900/50 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 text-slate-300 text-sm">
+          <Info size={16} className="text-slate-400" />
+          <span>Arrastra para rotar la cámara. Usa la rueda para el zoom.</span>
+        </div>
+
         <Canvas shadows>
           <Scene />
         </Canvas>
-        
-        {/* Overlay status */}
-        <div className="absolute top-4 right-4 md:top-6 md:right-6 pointer-events-none">
-          <div className={`px-4 py-2 rounded-full text-xs md:text-sm font-bold shadow-lg ${
-            isRunning ? "bg-green-500/20 text-green-400 border border-green-500/50" : "bg-red-500/20 text-red-400 border border-red-500/50"
+
+        {/* Overlay status - Floating top right */}
+        <div className="absolute top-4 right-4 z-10 pointer-events-none flex flex-col gap-2">
+          <div className={`px-4 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-2 backdrop-blur-md transition-colors ${
+            isRunning 
+              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-emerald-500/10" 
+              : "bg-slate-800/80 text-slate-400 border border-slate-700"
           }`}>
-            Estado: {isRunning ? 'Ejecutando...' : 'Detenida'}
+            <span className="relative flex h-2 w-2">
+              {isRunning && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>}
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${isRunning ? 'bg-emerald-500' : 'bg-slate-500'}`}></span>
+            </span>
+            {isRunning ? 'Sistema Activo' : 'Sistema Detenido'}
           </div>
         </div>
       </main>
