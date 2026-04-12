@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber';
 import { useSimulationStore } from './store/useSimulationStore';
 import { Scene } from './components/3d/Scene';
 import { Settings, Users, Scissors, Play, Square, Activity, Info } from 'lucide-react';
+import { SimulationReportModal } from './components/SimulationReportModal';
 
 function App() {
   const {
@@ -57,7 +58,7 @@ function App() {
                 <input
                   type="range"
                   min="1"
-                  max="5"
+                  max="20"
                   value={chairsCount}
                   onChange={(e) => setChairsCount(parseInt(e.target.value) || 1)}
                   className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500"
@@ -151,7 +152,7 @@ function App() {
                 <div className="absolute inset-0 bg-amber-500/5 group-hover:bg-amber-500/10 transition-colors"></div>
                 <Scissors size={16} className="text-amber-400 mb-1" />
                 <span className="text-2xl font-bold text-white font-mono">{servedCount}</span>
-                <span className="text-[10px] text-amber-300/80 uppercase tracking-wider font-semibold mt-0.5">Atendidos</span>
+                <span className="text-[10px] text-amber-300/80 uppercase tracking-wider font-semibold mt-0.5">Atendiendo</span>
               </div>
             </div>
 
@@ -202,6 +203,8 @@ function App() {
           </div>
         </div>
       </main>
+      
+      <SimulationReportModal />
 
     </div>
   );

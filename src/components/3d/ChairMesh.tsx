@@ -25,7 +25,7 @@ export function ChairMesh({ position, isOccupied }: ChairMeshProps) {
       
       {/* Espaldar */}
       <RoundedBox args={[1.2, 1, 0.2]} position={[0, 0.9, -0.5]} radius={0.05} smoothness={4} castShadow receiveShadow>
-        {/* @ts-ignore */}
+        {/* @ts-ignore */ }
         <a.meshPhysicalMaterial color={color} roughness={0.7} metalness={0.2} />
       </RoundedBox>
 

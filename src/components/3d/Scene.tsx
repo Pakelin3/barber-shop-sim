@@ -3,6 +3,7 @@ import { useSimulationStore } from '../../store/useSimulationStore';
 import { SimulationEngine } from './SimulationEngine';
 import { ChairMesh } from './ChairMesh';
 import { ClientMesh } from './ClientMesh';
+import { BarDeskMesh } from './BarDeskMesh';
 
 export function Scene() {
   const chairsCount = useSimulationStore((state) => state.chairsCount);
@@ -14,7 +15,6 @@ export function Scene() {
     const offset = ((chairsCount - 1) * spacing) / 2;
     const x = i * spacing - offset;
     
-    // Comprobar si hay algún cliente usando esta silla para pasar la propiedad isOccupied a la silla
     const isOccupied = clients.some(c => c.status === 'served' && c.chairIndex === i);
     
     return (
@@ -24,7 +24,6 @@ export function Scene() {
 
   const waitingClients = clients.filter(c => c.status === 'waiting');
   
-  // Posición inicial de la cola (podemos ajustar X y Z)
   const queueStartX = -((chairsCount - 1) * spacing) / 2; 
   const queueZ = 3.5;
 
@@ -35,15 +34,19 @@ export function Scene() {
 
     if (client.status === 'waiting') {
       const waitPos = waitingClients.findIndex(c => c.id === client.id);
-      // Fila horizontal hacia la derecha a partir de queueStartX
-      targetPos = [queueStartX + waitPos * 1.5, 0.4, queueZ];
-      color = "#3b82f6"; // Blue
+      
+      const maxColumns = 20;
+      const row = Math.floor(waitPos / maxColumns);
+      const col = waitPos % maxColumns;
+      
+      targetPos = [queueStartX + col * 1.5, 0.4, queueZ + row * 1.5];
+      color = "#3b82f6"; 
       label = `W-${waitPos + 1}`;
     } else if (client.status === 'served' && client.chairIndex !== undefined) {
       const offset = ((chairsCount - 1) * spacing) / 2;
       const x = client.chairIndex * spacing - offset;
-      targetPos = [x, 0.8, -0.2]; // Posición en la silla
-      color = "#f59e0b"; // Orange/Amber
+      targetPos = [x, 0.8, -0.2]; 
+      color = "#f59e0b"; 
       label = "Serving";
     }
 
@@ -88,6 +91,7 @@ export function Scene() {
         <meshPhysicalMaterial color="#f8fafc" roughness={0.1} metalness={0.05} />
       </mesh>
 
+      <BarDeskMesh />
       {chairs}
       {clientRender}
     </>
