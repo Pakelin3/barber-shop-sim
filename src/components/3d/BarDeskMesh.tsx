@@ -2,7 +2,7 @@ import { RoundedBox } from '@react-three/drei';
 
 export function BarDeskMesh() {
   return (
-    <group position={[3, 0, -5]} rotation={[0, -Math.PI / 6, 0]}>
+    <group position={[6, 0, 4]} rotation={[0, -Math.PI / 4, 0]}>
       {/* Base pilar izquierdo */}
       <RoundedBox args={[0.8, 1, 0.8]} position={[-1.5, 0.5, 0]} radius={0.05} castShadow receiveShadow>
         <meshPhysicalMaterial color="#334155" roughness={0.6} />

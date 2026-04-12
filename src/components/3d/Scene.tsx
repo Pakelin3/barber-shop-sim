@@ -4,12 +4,13 @@ import { SimulationEngine } from './SimulationEngine';
 import { ChairMesh } from './ChairMesh';
 import { ClientMesh } from './ClientMesh';
 import { BarDeskMesh } from './BarDeskMesh';
+import { Room } from './Room';
 
 export function Scene() {
   const chairsCount = useSimulationStore((state) => state.chairsCount);
   const clients = useSimulationStore((state) => state.clients);
 
-  const spacing = 2; 
+  const spacing = 4; 
 
   const chairs = Array.from({ length: chairsCount }).map((_, i) => {
     const offset = ((chairsCount - 1) * spacing) / 2;
@@ -18,14 +19,14 @@ export function Scene() {
     const isOccupied = clients.some(c => c.status === 'served' && c.chairIndex === i);
     
     return (
-      <ChairMesh key={`chair-${i}`} position={[x, 0, 0]} isOccupied={isOccupied} />
+      <group key={`chair-${i}`} position={[x, 0, -6]} rotation={[0, 0, 0]}>
+        <ChairMesh position={[0, 0, 0]} isOccupied={isOccupied} />
+      </group>
     );
   });
 
   const waitingClients = clients.filter(c => c.status === 'waiting');
   
-  const queueStartX = -((chairsCount - 1) * spacing) / 2; 
-  const queueZ = 3.5;
 
   const clientRender = clients.map((client) => {
     let targetPos: [number, number, number] = [0, 0, -10];
@@ -35,19 +36,27 @@ export function Scene() {
     if (client.status === 'waiting') {
       const waitPos = waitingClients.findIndex(c => c.id === client.id);
       
-      const maxColumns = 20;
-      const row = Math.floor(waitPos / maxColumns);
-      const col = waitPos % maxColumns;
+      const totalWidth = (chairsCount - 1) * spacing + 10;
+      const benchX = - (totalWidth / 2 + 3);
       
-      targetPos = [queueStartX + col * 1.5, 0.4, queueZ + row * 1.5];
+      // Distribute along the bench (z from -3 to 3)
+      const maxOnBench = 6;
+      if (waitPos < maxOnBench) {
+        targetPos = [benchX, 0.6, -3 + waitPos * 1.2];
+      } else {
+        // Overflow: second row or standing
+        const overflowPos = waitPos - maxOnBench;
+        targetPos = [benchX + 1.5, 0.4, -3 + (overflowPos % maxOnBench) * 1.2];
+      }
+      
       color = "#3b82f6"; 
-      label = `W-${waitPos + 1}`;
+      label = `En espera...`;
     } else if (client.status === 'served' && client.chairIndex !== undefined) {
       const offset = ((chairsCount - 1) * spacing) / 2;
       const x = client.chairIndex * spacing - offset;
-      targetPos = [x, 0.8, -0.2]; 
+      targetPos = [x, 0.8, -6]; 
       color = "#f59e0b"; 
-      label = "Serving";
+      label = "Atendiendo";
     }
 
     return (
@@ -65,7 +74,7 @@ export function Scene() {
     <>
       <SimulationEngine />
 
-      <PerspectiveCamera makeDefault position={[0, 6, 8]} fov={45} />
+      <PerspectiveCamera makeDefault position={[0, 10, 15]} fov={50} />
       <OrbitControls 
         minPolarAngle={0} 
         maxPolarAngle={Math.PI / 2.1} 
@@ -86,12 +95,9 @@ export function Scene() {
       {/* Sombra realista interactiva */}
       <ContactShadows position={[0, -0.01, 0]} opacity={0.6} scale={20} blur={2} far={4} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[50, 50]} />
-        <meshPhysicalMaterial color="#f8fafc" roughness={0.1} metalness={0.05} />
-      </mesh>
 
       <BarDeskMesh />
+      <Room />
       {chairs}
       {clientRender}
     </>
