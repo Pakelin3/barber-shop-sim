@@ -79,7 +79,7 @@ export function SimulationReportModal() {
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
               <StatCard title="Utilización (u)" value={metrics.utilization === Infinity ? '∞' : `${(metrics.utilization * 100).toFixed(2)}%`} info="Intensidad de uso del sistema" />
-              <StatCard title="Rho (ρ)" value={metrics.utilization === Infinity ? '∞' : `${(metrics.utilization).toFixed(2)}%`} info="Relación entre tasa de llegada y tasa de servicio" />
+              <StatCard title="Rho (ρ)" value={metrics.utilization === Infinity ? '∞' : `${(metrics.utilization)}`} info="Relación entre tasa de llegada y tasa de servicio" />
               <StatCard title="Prob. Vacío (P0)" value={`${(metrics.p0 * 100).toFixed(2)}%`} info="Probabilidad de sistema ocioso" />
               <StatCard title="Prob. Espera (C)" value={`${(metrics.probWait * 100).toFixed(2)}%`} info="Probabilidad de tener que esperar" />
               <StatCard title="Clientes Perdidos" value={totalLost.toString()} info="Usuarios rebotados por cola llena" />
