@@ -48,7 +48,7 @@ export function Room() {
       {Array.from({ length: chairsCount }).map((_, i) => {
         const offset = ((chairsCount - 1) * spacing) / 2;
         const x = i * spacing - offset;
-        
+
         return (
           <group key={`station-${i}`} position={[x, 0, -7.5]}>
             {/* Mirror Frame */}
@@ -56,7 +56,7 @@ export function Room() {
               <boxGeometry args={[2.2, 3.2, 0.1]} />
               <meshPhysicalMaterial color="#94a3b8" metalness={0.8} roughness={0.2} />
             </mesh>
-            
+
             {/* Mirror Surface */}
             <mesh position={[0, 2.5, -0.14]}>
               <planeGeometry args={[2, 3]} />
@@ -67,7 +67,7 @@ export function Room() {
             <RoundedBox args={[3, 0.8, 1]} position={[0, 0.4, 0.5]} radius={0.05}>
               <meshPhysicalMaterial color="#0f172a" roughness={0.3} metalness={0.1} />
             </RoundedBox>
-            
+
             {/* Table Top (Wood) */}
             <RoundedBox args={[3.2, 0.1, 1.2]} position={[0, 0.85, 0.5]} radius={0.02}>
               <meshPhysicalMaterial color="#78350f" roughness={0.4} />
@@ -77,15 +77,15 @@ export function Room() {
       })}
 
       {/* Waiting Area Bench (Left side) */}
-      <group position={[- (totalWidth / 2 + 3.5), 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-         {/* Bench Base */}
-         <RoundedBox args={[8, 0.5, 1.5]} position={[0, 0.25, 0]} radius={0.1}>
-            <meshPhysicalMaterial color="#1e293b" roughness={0.7} />
-         </RoundedBox>
-         {/* Bench Seat */}
-         <RoundedBox args={[8.2, 0.2, 1.6]} position={[0, 0.6, 0]} radius={0.05}>
-            <meshPhysicalMaterial color="#475569" roughness={0.4} />
-         </RoundedBox>
+      <group position={[- (totalWidth / 2 + 3), 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        {/* Bench Base */}
+        <RoundedBox args={[8, 0.5, 1.5]} position={[0, 0.25, 0]} radius={0.1}>
+          <meshPhysicalMaterial color="#1e293b" roughness={0.7} />
+        </RoundedBox>
+        {/* Bench Seat */}
+        <RoundedBox args={[8.2, 0.2, 1.6]} position={[0, 0.6, 0]} radius={0.05}>
+          <meshPhysicalMaterial color="#475569" roughness={0.4} />
+        </RoundedBox>
       </group>
     </group>
   );
