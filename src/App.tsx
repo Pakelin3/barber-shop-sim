@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useSimulationStore } from './store/useSimulationStore';
 import { Scene } from './components/3d/Scene';
-import { Settings, Users, Scissors, Play, Square, Activity, Info, MoreVertical } from 'lucide-react';
+import { Settings, Users, Scissors, Play, Square, Activity, Info } from 'lucide-react';
 import { SimulationReportModal } from './components/SimulationReportModal';
-import { HistoryModal } from './components/HistoryModal';
 
 function App() {
   const {
@@ -23,8 +21,6 @@ function App() {
     toggleSimulation,
   } = useSimulationStore();
 
-  const [showHistory, setShowHistory] = useState(false);
-
   const waitingCount = clients.filter(c => c.status === 'waiting').length;
   const servedCount = clients.filter(c => c.status === 'served').length;
 
@@ -39,17 +35,10 @@ function App() {
             <div className="p-2 bg-blue-500/20 text-blue-400 rounded-lg">
               <Scissors size={24} />
             </div>
-            <div className="flex-1 min-w-0">
+            <div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">Simulador Barbershop</h1>
               <p className="text-xs text-slate-400">Teoría de colas interactiva</p>
             </div>
-            <button
-              onClick={() => setShowHistory(true)}
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-transparent hover:border-slate-700"
-              title="Historial de simulaciones"
-            >
-              <MoreVertical size={20} />
-            </button>
           </header>
           
           <div className="space-y-6 flex-1 scrollbar-hide">
@@ -216,7 +205,6 @@ function App() {
       </main>
       
       <SimulationReportModal />
-      <HistoryModal open={showHistory} onClose={() => setShowHistory(false)} />
 
     </div>
   );
