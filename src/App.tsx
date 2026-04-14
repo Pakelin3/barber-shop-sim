@@ -4,6 +4,82 @@ import { Scene } from './components/3d/Scene';
 import { Settings, Users, Scissors, Play, Square, Activity, Info } from 'lucide-react';
 import { SimulationReportModal } from './components/SimulationReportModal';
 
+function CounterField({ 
+  label, 
+  value, 
+  onChange, 
+  min = 1, 
+  max = 100, 
+  step = 1, 
+  unit = "", 
+  variant = "blue" 
+}: { 
+  label: string, 
+  value: number, 
+  onChange: (val: number) => void, 
+  min?: number, 
+  max?: number, 
+  step?: number, 
+  unit?: string,
+  variant?: "blue" | "amber" | "indigo"
+}) {
+  const colorClass = {
+    blue: "text-blue-400 focus:ring-blue-500/30 ring-blue-500/20 bg-blue-500/10",
+    amber: "text-amber-400 focus:ring-amber-500/30 ring-amber-500/20 bg-amber-500/10",
+    indigo: "text-indigo-400 focus:ring-indigo-500/30 ring-indigo-500/20 bg-indigo-500/10"
+  }[variant];
+
+  const btnClass = {
+    blue: "hover:bg-blue-500/20 text-blue-400",
+    amber: "hover:bg-amber-500/20 text-amber-400",
+    indigo: "hover:bg-indigo-500/20 text-indigo-400"
+  }[variant];
+
+  const handleDecrement = () => {
+    const newVal = Math.round((value - step) * 10) / 10;
+    if (newVal >= min) onChange(newVal);
+  };
+
+  const handleIncrement = () => {
+    const newVal = Math.round((value + step) * 10) / 10;
+    if (newVal <= max) onChange(newVal);
+  };
+
+  return (
+    <div className="space-y-2 group">
+      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex justify-between items-center px-1">
+        <span>{label}</span>
+        {unit && <span className="text-slate-600 lowercase font-medium">{unit}</span>}
+      </label>
+      <div className="flex items-center bg-slate-950/50 border border-white/5 rounded-xl overflow-hidden focus-within:border-white/20 transition-all shadow-inner">
+        <button 
+          onClick={handleDecrement}
+          disabled={value <= min}
+          className={`w-10 h-10 flex items-center justify-center transition-colors disabled:opacity-20 active:scale-90 ${btnClass}`}
+        >
+          <span className="text-xl font-medium">−</span>
+        </button>
+        <input
+          type="number"
+          value={value}
+          onChange={(e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val)) onChange(val);
+          }}
+          className={`flex-1 bg-transparent text-center font-mono font-bold text-sm focus:outline-none transition-all ${colorClass}`}
+        />
+        <button 
+          onClick={handleIncrement}
+          disabled={value >= max}
+          className={`w-10 h-10 flex items-center justify-center transition-colors disabled:opacity-20 active:scale-90 ${btnClass}`}
+        >
+          <span className="text-xl font-medium">+</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const {
     isRunning,
@@ -36,37 +112,33 @@ function App() {
               <Scissors size={24} />
             </div>
             <div>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">Simulador Barbershop</h1>
-              <p className="text-xs text-slate-400">Teoría de colas interactiva</p>
+              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">Barbería</h1>
+              <p className="text-[10px] text-slate-500 uppercase tracking-tighter">Simulador de barbería</p>
             </div>
           </header>
           
-          <div className="space-y-6 flex-1 scrollbar-hide">
+          <div className="space-y-6 flex-1 pr-1">
             
-            {/* Servidores */}
-            <div className="space-y-3 bg-slate-800/40 p-4 rounded-xl border border-white/5">
-              <div className="flex items-center gap-2 text-slate-200">
-                <Settings size={18} className="text-slate-400" />
-                <h3 className="text-sm font-semibold">Infraestructura</h3>
+            {/* Infraestructura */}
+            <div className="space-y-4 bg-slate-800/30 p-4 rounded-2xl border border-white/5 shadow-lg">
+              <div className="flex items-center gap-2 text-slate-400 mb-2">
+                <Settings size={14} />
+                <h3 className="text-[10px] font-black uppercase tracking-widest">Configuración Base</h3>
               </div>
               
-              <div className="space-y-2">
-                <label className="text-xs text-slate-400 flex justify-between">
-                  <span>Sillas (Servidores)</span>
-                  <span className="font-mono">{chairsCount}</span>
-                </label>
-                <input
-                  type="range"
-                  min="1"
-                  max="20"
-                  value={chairsCount}
-                  onChange={(e) => setChairsCount(parseInt(e.target.value) || 1)}
-                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                />
-              </div>
+              <CounterField 
+                label="Sillas de Barbería" 
+                value={chairsCount} 
+                onChange={setChairsCount} 
+                min={1} 
+                max={20} 
+                variant="indigo"
+                unit="servidores"
+              />
 
-              <div className="pt-2">
-                <label className="flex items-center gap-2 cursor-pointer group">
+              <div className="pt-2 border-t border-white/5 space-y-4">
+                <label className="flex items-center justify-between cursor-pointer group px-1">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase">Capacidad Finita</span>
                   <div className="relative flex items-center">
                     <input
                       type="checkbox"
@@ -74,69 +146,55 @@ function App() {
                       onChange={(e) => setHasQueueLimit(e.target.checked)}
                       className="sr-only"
                     />
-                    <div className={`w-10 h-5 rounded-full transition-colors ${hasQueueLimit ? 'bg-blue-500' : 'bg-slate-700'}`}></div>
-                    <div className={`absolute left-1 top-1 bg-white w-3 h-3 rounded-full transition-transform ${hasQueueLimit ? 'translate-x-5' : 'translate-x-0'}`}></div>
+                    <div className={`w-8 h-4 rounded-full transition-colors ${hasQueueLimit ? 'bg-indigo-500' : 'bg-slate-700'}`}></div>
+                    <div className={`absolute left-0.5 top-0.5 bg-white w-3 h-3 rounded-full transition-transform ${hasQueueLimit ? 'translate-x-4' : 'translate-x-0'}`}></div>
                   </div>
-                  <span className="text-sm text-slate-300 group-hover:text-white transition-colors">Límite de Sala (K)</span>
                 </label>
                 
                 {hasQueueLimit && (
-                  <div className="mt-3 pl-2 border-l-2 border-blue-500/30">
-                    <label className="text-xs text-slate-400 flex justify-between">
-                      <span>Capacidad de espera</span>
-                      <span className="font-mono">{queueLimit}</span>
-                    </label>
-                    <input
-                      type="range"
-                      min="1"
-                      max="20"
-                      value={queueLimit}
-                      onChange={(e) => setQueueLimit(parseInt(e.target.value) || 1)}
-                      className="w-full h-1.5 mt-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                  <div className="animate-in fade-in slide-in-from-top-2 duration-300">
+                    <CounterField 
+                      label="Límite de Sala (K)" 
+                      value={queueLimit} 
+                      onChange={setQueueLimit} 
+                      min={1} 
+                      max={50} 
+                      variant="indigo"
+                      unit="clientes"
                     />
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Parámetros */}
-            <div className="space-y-4 bg-slate-800/40 p-4 rounded-xl border border-white/5">
-              <div className="flex items-center gap-2 text-slate-200">
-                <Activity size={18} className="text-slate-400" />
-                <h3 className="text-sm font-semibold">Distribución de Tasas</h3>
+            {/* Tasas de Simulación */}
+            <div className="space-y-4 bg-slate-800/30 p-4 rounded-2xl border border-white/5 shadow-lg">
+              <div className="flex items-center gap-2 text-slate-400 mb-2">
+                <Activity size={14} />
+                <h3 className="text-[10px] font-black uppercase tracking-widest">Flujo de Eventos</h3>
               </div>
               
-              <div className="space-y-2">
-                <label className="text-xs text-slate-400 flex justify-between">
-                  <span className="flex items-center gap-1">Llegada (λ)</span>
-                  <span className="px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded font-mono text-[10px]">{lambda} / s</span>
-                </label>
-                <input
-                  type="range"
-                  min="0.1"
-                  max="10"
-                  step="0.1"
-                  value={lambda}
-                  onChange={(e) => setLambda(parseFloat(e.target.value))}
-                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-400"
-                />
-              </div>
+              <CounterField 
+                label="Tasa de Llegada (λ)" 
+                value={lambda} 
+                onChange={setLambda} 
+                min={0.1} 
+                max={100} 
+                step={0.1}
+                unit="usuarios / min"
+                variant="blue"
+              />
 
-              <div className="space-y-2">
-                <label className="text-xs text-slate-400 flex justify-between">
-                  <span className="flex items-center gap-1">Servicio (μ)</span>
-                  <span className="px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded font-mono text-[10px]">{mu} / s</span>
-                </label>
-                <input
-                  type="range"
-                  min="0.1"
-                  max="10"
-                  step="0.1"
-                  value={mu}
-                  onChange={(e) => setMu(parseFloat(e.target.value))}
-                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500"
-                />
-              </div>
+              <CounterField 
+                label="Tasa de Servicio (μ)" 
+                value={mu} 
+                onChange={setMu} 
+                min={0.1} 
+                max={100} 
+                step={0.1}
+                unit="atenciones / min"
+                variant="amber"
+              />
             </div>
 
             {/* Indicadores en tiempo real */}
