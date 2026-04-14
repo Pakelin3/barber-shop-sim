@@ -1,8 +1,10 @@
 import { Canvas } from '@react-three/fiber';
 import { useSimulationStore } from './store/useSimulationStore';
 import { Scene } from './components/3d/Scene';
-import { Settings, Users, Scissors, Play, Square, Activity, Info } from 'lucide-react';
+import { Settings, Users, Scissors, Play, Square, Activity, Info, History } from 'lucide-react';
 import { SimulationReportModal } from './components/SimulationReportModal';
+import { HistoryModal } from './components/HistoryModal';
+import { useState } from 'react';
 
 function CounterField({ 
   label, 
@@ -97,6 +99,8 @@ function App() {
     toggleSimulation,
   } = useSimulationStore();
 
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
   const waitingCount = clients.filter(c => c.status === 'waiting').length;
   const servedCount = clients.filter(c => c.status === 'served').length;
 
@@ -114,6 +118,15 @@ function App() {
             <div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">Barbería</h1>
               <p className="text-[10px] text-slate-500 uppercase tracking-tighter">Simulador de barbería</p>
+            </div>
+            <div className="ml-auto">
+               <button 
+                title="Historial de simulaciones"
+                onClick={() => setIsHistoryOpen(true)}
+                className="p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors border border-transparent hover:border-white/10"
+               >
+                 <History size={20} />
+               </button>
             </div>
           </header>
           
@@ -263,6 +276,7 @@ function App() {
       </main>
       
       <SimulationReportModal />
+      <HistoryModal isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} />
 
     </div>
   );

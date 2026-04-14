@@ -6,3 +6,27 @@ html, body, #root {
   margin: 0;
   padding: 0;
 }
+
+@layer base {
+  @media print {
+    @page {
+      margin: 1.5cm;
+      size: auto;
+    }
+    
+    body {
+      background-color: white !important;
+      color: black !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    * {
+      border-color: #e2e8f0 !important;
+    }
+
+    .print-no-break {
+      break-inside: avoid;
+    }
+  }
+}
